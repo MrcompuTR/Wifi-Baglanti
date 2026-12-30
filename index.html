@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ankara Polis Moral Eğitim Merkezi Müdürlüğü - Wi-Fi Bağlantı Kontrolü</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 20px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #f1f5f9; color: #0f172a;
+    }
+    .card {
+      max-width: 460px; width: 100%; background: #ffffff; border-radius: 18px; padding: 32px 24px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08); border: 1px solid #e2e8f0; text-align: center;
+    }
+    .spinner {
+      width: 44px; height: 44px; border: 4px solid #ccfbf1; border-top-color: #0f766e;
+      border-radius: 50%; margin: 0 auto 16px; animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .icon-wrap {
+      width: 72px; height: 72px; margin: 0 auto 18px; border-radius: 50%;
+      background: #fef2f2; color: #dc2626; display: flex; align-items: center; justify-content: center;
+    }
+    .inst-name { font-size: 13px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+    h1 { font-size: 20px; line-height: 1.35; margin: 0 0 12px; }
+    .lead { font-size: 15px; line-height: 1.55; color: #475569; margin: 0 0 22px; }
+    .steps-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; text-align: left; margin-bottom: 22px; }
+    .step-row { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; color: #334155; margin-bottom: 10px; }
+    .step-row:last-child { margin-bottom: 0; }
+    .step-num { flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%; background: #0f766e; color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+    .ssid-pill { display: inline-block; background: #ccfbf1; color: #115e59; font-weight: 700; padding: 1px 8px; border-radius: 6px; }
+    .retry-btn { display: inline-flex; width: 100%; align-items: center; justify-content: center; padding: 13px 20px; background: #0f766e; color: #fff; font-size: 15px; font-weight: 600; border: none; border-radius: 11px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div id="checkingCard" class="card">
+    <div class="spinner"></div>
+    <div class="inst-name">Ankara Polis Moral Eğitim Merkezi Müdürlüğü</div>
+    <h1>Kurum Wi-Fi Bağlantısı Kontrol Ediliyor...</h1>
+    <p class="lead" style="margin-bottom:0;">Lütfen bekleyiniz, değerlendirme formuna yönlendiriliyorsunuz.</p>
+  </div>
+
+  <div id="blockedCard" class="card" style="display:none;">
+    <div class="icon-wrap">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="1" y1="1" x2="23" y2="23"></line>
+        <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"></path>
+        <path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"></path>
+        <path d="M10.71 5.05A16 16 0 0 1 22.58 9"></path>
+        <path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"></path>
+        <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+        <line x1="12" y1="20" x2="12.01" y2="20"></line>
+      </svg>
+    </div>
+    <div class="inst-name">Ankara Polis Moral Eğitim Merkezi Müdürlüğü</div>
+    <h1>Kurum Wi-Fi Ağına Bağlı Değilsiniz</h1>
+    <p class="lead">Değerlendirme anketine yalnızca kurum içi Wi-Fi ağımız üzerinden erişilebilmektedir.</p>
+    <div class="steps-box">
+      <div class="step-row">
+        <span class="step-num">1</span>
+        <span>Telefonunuzun Wi-Fi ayarlarından <span class="ssid-pill">Apmem-Misafir</span> ağına bağlanın.</span>
+      </div>
+      <div class="step-row">
+        <span class="step-num">2</span>
+        <span>Bağlantı sağlandıktan sonra aşağıdaki butona dokunun.</span>
+      </div>
+    </div>
+    <button class="retry-btn" onclick="probeLocalNetwork()">Wi-Fi'ye Bağlandım, Anketi Aç</button>
+  </div>
+
+  <script>
+    const LOCAL_BASE = "http://10.6.68.156:3000";
+    const params = new URLSearchParams(window.location.search);
+    const code = (params.get('k') || params.get('c') || '').replace(/[^a-zA-Z0-9_-]/g, '');
+
+    function probeLocalNetwork() {
+      document.getElementById('blockedCard').style.display = 'none';
+      document.getElementById('checkingCard').style.display = 'block';
+
+      let settled = false;
+      const img = new Image();
+      const timer = setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        img.src = '';
+        document.getElementById('checkingCard').style.display = 'none';
+        document.getElementById('blockedCard').style.display = 'block';
+      }, 1700);
+
+      img.onload = function () {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        window.location.replace(code ? (LOCAL_BASE + '/f/' + encodeURIComponent(code)) : LOCAL_BASE);
+      };
+      img.onerror = function () {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        document.getElementById('checkingCard').style.display = 'none';
+        document.getElementById('blockedCard').style.display = 'block';
+      };
+      img.src = LOCAL_BASE + '/api/public/ping.png?t=' + Date.now();
+    }
+
+    probeLocalNetwork();
+  </script>
+</body>
+</html>
