@@ -73,6 +73,7 @@
 
   <script>
     const LOCAL_BASE = "http://apmem.anket:1845";
+    const PROBE_BASE = "http://10.6.68.156:1845";
     const params = new URLSearchParams(window.location.search);
     const code = (params.get('k') || params.get('c') || '').replace(/[^a-zA-Z0-9_-]/g, '');
 
@@ -103,7 +104,7 @@
         document.getElementById('checkingCard').style.display = 'none';
         document.getElementById('blockedCard').style.display = 'block';
       };
-      img.src = LOCAL_BASE + '/api/public/ping.png?t=' + Date.now();
+      img.src = PROBE_BASE + '/api/public/ping.png?t=' + Date.now();
     }
 
     probeLocalNetwork();
